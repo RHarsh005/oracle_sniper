@@ -74,4 +74,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sleep 90
-          gh workflow run oci-sniper.yml --repo "${{ github.repository }}"
+          for i in 1 2 3 4 5; do
+            echo "Attempting to queue next run (try $i)..."
+            if gh workflow run oci-sniper.yml --repo "${{ github.repository }}"; then
+              echo "Successfully queued next run"
+              exit 0
+            fi
+            echo "Failed, waiting 30 seconds before retry..."
+            sleep 30
+          done
+          echo "Failed to queue next run after 5 attempts"
+          exit 1
